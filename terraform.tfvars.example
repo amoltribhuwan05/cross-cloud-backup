@@ -1,0 +1,120 @@
+# ==============================================================================
+# Example Terraform Variables Configuration
+# ==============================================================================
+# Copy this file to terraform.tfvars and update with your actual values
+# DO NOT commit terraform.tfvars to version control!
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# General Configuration
+# ------------------------------------------------------------------------------
+
+project_name = "cross-cloud-backup"
+environment  = "production"
+
+# Additional custom tags (optional)
+tags = {
+  CostCenter = "Engineering"
+  Owner      = "DevOps Team"
+  Compliance = "Standard"
+}
+
+# ------------------------------------------------------------------------------
+# AWS Configuration
+# ------------------------------------------------------------------------------
+
+# AWS region where Lambda function will be deployed
+aws_region = "us-east-1"
+
+# IMPORTANT: This MUST be an existing S3 bucket name
+# Terraform will NOT create this bucket - it must already exist
+# This is the source bucket that will be backed up to Azure
+existing_s3_bucket_name = "YOUR-EXISTING-S3-BUCKET-NAME-HERE"
+
+# Optional: Sync only a specific folder/prefix from S3 bucket
+# Examples:
+#   - "backups/" = only sync objects in backups/ folder
+#   - "data/important/" = only sync objects in data/important/ folder
+#   - "" = sync entire bucket (leave empty)
+s3_bucket_prefix = ""
+
+# ------------------------------------------------------------------------------
+# Azure Configuration
+# ------------------------------------------------------------------------------
+
+azure_location = "East US"
+
+# Optional: Specify custom resource group name
+# Leave empty to auto-generate: "cross-cloud-backup-production-rg"
+azure_resource_group_name = ""
+
+# Storage account configuration
+azure_storage_account_tier            = "Standard"
+azure_storage_account_replication_type = "LRS"  # Options: LRS, GRS, RAGRS, ZRS, GZRS, RAGZRS
+
+# Blob container configuration
+azure_blob_container_name = "s3-backup"
+
+# Enable versioning for blob recovery
+enable_azure_blob_versioning = true
+
+# Enable soft delete for accidental deletion protection
+enable_azure_blob_soft_delete           = true
+azure_blob_soft_delete_retention_days   = 7
+
+# ------------------------------------------------------------------------------
+# Lambda Function Configuration
+# ------------------------------------------------------------------------------
+
+# Optional: Specify custom Lambda function name
+# Leave empty to auto-generate: "cross-cloud-backup-production-s3-azure-sync"
+lambda_function_name = ""
+
+# Lambda runtime and resources
+lambda_runtime     = "python3.11"
+lambda_timeout     = 600    # 10 minutes (max: 900)
+lambda_memory_size = 512    # MB
+
+# Limit concurrent executions to prevent throttling
+lambda_reserved_concurrent_executions = 1
+
+# ------------------------------------------------------------------------------
+# Backup Schedule Configuration
+# ------------------------------------------------------------------------------
+
+# EventBridge schedule expression
+# Examples:
+#   - "cron(0 */4 * * ? *)"   = Every 4 hours at minute 0
+#   - "cron(0 0 */6 * ? *)"   = Every 6 hours at minute 0
+#   - "cron(0 0 * * ? *)"     = Every hour
+#   - "rate(4 hours)"         = Every 4 hours (using rate expression)
+backup_schedule_expression = "cron(0 */4 * * ? *)"
+
+# Enable or disable the scheduled backup
+enable_backup_schedule = true
+
+# ------------------------------------------------------------------------------
+# Monitoring and Logging
+# ------------------------------------------------------------------------------
+
+# CloudWatch Logs retention (days)
+# Valid values: 1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1827, 3653
+cloudwatch_log_retention_days = 7
+
+# Enable Lambda Insights for enhanced monitoring (additional cost)
+enable_lambda_insights = false
+
+# ------------------------------------------------------------------------------
+# Advanced Configuration
+# ------------------------------------------------------------------------------
+
+# Sync mode: "full" or "incremental"
+# full = sync all objects every time
+# incremental = sync only new/modified objects (requires state tracking)
+sync_mode = "full"
+
+# Maximum number of concurrent file transfers
+max_concurrent_transfers = 5
+
+# Enable S3 Transfer Acceleration (requires bucket configuration)
+enable_transfer_acceleration = false
